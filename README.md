@@ -3,7 +3,7 @@
 [![test](https://github.com/Pumpernickel01/claude-mods/actions/workflows/test.yml/badge.svg)](https://github.com/Pumpernickel01/claude-mods/actions/workflows/test.yml)
 
 A Claude Code plugin marketplace with one plugin, `mods` (hooks, two
-subagents, a status line and a live agent monitor), plus six interface mods
+subagents, a status line and a live agent monitor), plus five interface mods
 that change Claude Code's own screen. Built for
 macOS with Terminal.app and Ghostty as first-class terminals. Linux works
 where it was cheap. Built and tested on Claude Code 2.1.310, macOS 26.6.
@@ -29,7 +29,7 @@ The interface mods are separate folders. Clone the repo and list the ones you
 want in `CLAUDE_CODE_PLUGIN_DIRS` (settings.json, under `"env"`, joined by `:`):
 
 ```
-~/claude-mods/activity-pane:~/claude-mods/activity-status:~/claude-mods/session-band:~/claude-mods/gesture-vscode:~/claude-mods/model-guide:~/claude-mods/read-aloud
+~/claude-mods/activity-pane:~/claude-mods/activity-status:~/claude-mods/session-band:~/claude-mods/gesture-vscode:~/claude-mods/model-guide
 ```
 
 ## What you get
@@ -51,7 +51,6 @@ Subagents are `mods:<name>`.
 | statusline | Folder, model, git branch with dirty mark, context % (yellow > 60, red > 80), effort; < 50 ms | settings.json | remove `statusLine` or `CLAUDE_MODS_DISABLE=statusline` |
 | monitor | Records every agent start, tool call (with the file, host or MCP server it reached) and stop, each prompt's first 120 characters and each notification's type to `~/.claude/agent-monitor/events.jsonl`; the herdr column's Shell pane (`activity-pane`) shows them as **Agents** (status, progress bar, elapsed, tool calls, tokens per agent) and **Agent graph** (animated spawn / message graph) | Shift+Tab in the Shell pane cycles Shell → Agents → Agent graph → Roster → Keepsake → Shell | `CLAUDE_MODS_DISABLE=monitor` |
 | activity-pane | When Claude runs in herdr, a column in a second herdr session, `activity` (one tab per Claude session, for a second window): Data flow, Shell (+ Agents, Agent graph, Roster: the agents in `~/.claude/agents` and what each does, Keepsake: `~/.claude/keepsake.md`), Tools. A separate function-hooks mod, see `activity-pane/README.md` | add the folder to `CLAUDE_CODE_PLUGIN_DIRS` | remove it from `CLAUDE_CODE_PLUGIN_DIRS` |
-| read-aloud | A `▶ Read aloud` button above the prompt (and `/read`) that speaks Claude's last answer with the macOS voice (Lithuanian answers with the voice Ona); tables are read row by row, paths in words | click it or type `/read`; again to stop | remove it from `CLAUDE_CODE_PLUGIN_DIRS` |
 | activity-status | A status line saying what Claude is doing right now | automatic | remove it from `CLAUDE_CODE_PLUGIN_DIRS` |
 | session-band | A band above the prompt with the Spotify song playing and its controls; `/spotify` | automatic | remove it from `CLAUDE_CODE_PLUGIN_DIRS` |
 | gesture-vscode | Point one finger up at the camera to open the session's folder in VS Code | automatic; asks for camera access once | remove it from `CLAUDE_CODE_PLUGIN_DIRS` |
@@ -100,7 +99,7 @@ pull request. Run all tests locally:
 
 ```
 for t in hooks/*/test.sh lib/test_termcap.sh bin/test_*.sh monitor/test.sh statusline/test.sh activity-pane/test.sh; do bash "$t" >/dev/null && echo "ok $t" || echo "FAIL $t"; done
-for m in activity-status session-band gesture-vscode model-guide read-aloud activity-pane; do claude plugin test "$m"; done
+for m in activity-status session-band gesture-vscode model-guide activity-pane; do claude plugin test "$m"; done
 claude plugin validate .
 ```
 

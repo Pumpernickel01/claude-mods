@@ -29,7 +29,7 @@ jobs:
           exit $status
       - name: Mod tests
         run: |
-          for m in read-aloud model-guide activity-status session-band gesture-vscode activity-pane; do
+          for m in model-guide activity-status session-band gesture-vscode activity-pane; do
             claude plugin test "$m"
           done
       - name: Validate plugin manifest
