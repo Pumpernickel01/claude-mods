@@ -15,7 +15,7 @@ test('one line names the four models and the effort rule; a click opens the full
 
   await ui.press({ key: 'models' })
   expect(await ui.find({ key: 'models' })).toBeUndefined()
-  expect((await ui.find({ key: 'Opus 5.5' }))?.text).toBe('Opus 5.5 / review, debugging, security')
+  expect((await ui.find({ key: 'Opus 5.6' }))?.text).toBe('Opus 5.6 / review, debugging, security')
   expect((await ui.find({ key: 'Haiku 5.5' }))?.text).toBe('Haiku 5.5 / searching, quick lookups')
   expect((await ui.find({ key: 'Effort' }))?.text).toBe('Effort / high by default; /effort xhigh for a hard bug, a design decision or a security review')
 
@@ -27,7 +27,7 @@ test('the list is still open in the next session', async ($, on) => {
   mock.store(on, { open: true })
   const ui = await $.ui.mount(BAND)
 
-  expect(await ui.find({ key: 'Sonnet 5.5' })).toBeDefined()
+  expect(await ui.find({ key: 'Sonnet 5.6' })).toBeDefined()
 })
 
 test('gives way to a survey', async ($, on) => {
