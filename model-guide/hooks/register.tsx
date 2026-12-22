@@ -6,7 +6,7 @@ const MODELS = [
   ['Opus 5.6', 'review, debugging', 'review, debugging, security'],
   ['Sonnet 5.6', 'coding', 'coding, web research'],
   ['Haiku 5.5', 'searching', 'searching, quick lookups'],
-  ['Effort', 'high, xhigh when hard', 'high by default; /effort xhigh for a hard bug, a design decision or a security review'],
+  ['Effort', 'high, xhigh when hard', 'high by default; ultrathink for a hard bug, a design decision or a security review'],
 ] as const
 
 export const register: Register = on => {
