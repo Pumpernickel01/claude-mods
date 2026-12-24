@@ -7,4 +7,3 @@ node_modules/
 *.local.json
 .pytest_cache/
 .claude-plugin/types/
-gesture-vscode/bin/

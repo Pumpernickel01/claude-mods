@@ -2,8 +2,8 @@
 
 Everything in this plugin detects the terminal through `lib/termcap.sh` / `lib/termcap.py`
 (`TC_TERMINAL`, `TC_TRUECOLOR`, `TC_IMAGES`, `TC_NOTIFY`, `TC_NERDFONT`, `TC_UNICODE`) and adapts.
-Run `termcheck` (on the Bash tool's PATH; or `bash <plugin>/bin/termcheck`) to see what your
-terminal renders and what termcap concluded. Facts below were verified on macOS 26.6 with
+Run `python3 <plugin>/lib/termcap.py` to see what termcap concluded about your terminal.
+Facts below were verified on macOS 26.6 with
 Terminal.app 2.15 (build 470.2) and Ghostty 1.3.1 unless marked *unverified*.
 
 ## Capability matrix
@@ -11,11 +11,10 @@ Terminal.app 2.15 (build 470.2) and Ghostty 1.3.1 unless marked *unverified*.
 | Capability | Terminal.app (macOS 26 Tahoe) | Ghostty 1.3.1 |
 |---|---|---|
 | 24-bit colour | Yes since Tahoe: Terminal 2.15, `TERM_PROGRAM_VERSION` >= 464 ([termstandard/colors #69](https://github.com/termstandard/colors/issues/69), [Wikipedia: 2.15 (464), 2025-09-15](https://en.wikipedia.org/wiki/Terminal_(macOS)), [MacRumors, WWDC25](https://www.macrumors.com/2025/06/16/apples-terminal-app-macos-tahoe/)). Sequoia and older (455.x and below): no. | Yes |
-| Inline images | None found: the Terminal binary contains no kitty (`ESC _ G`) or iTerm2 (`1337;File`) protocol strings (`strings`), so treated as unsupported. `show-image` uses `chafa` (block art) or Quick Look. | Kitty graphics protocol (`image-storage-limit`, default 320 MB per screen). `show-image` draws inline. |
 | Desktop notifications | No escape-sequence notifications (Claude Code's own desktop notification covers only Ghostty, Kitty, iTerm2). Our `notify` mod uses `osascript` on every macOS terminal. | OSC 9 / OSC 777 (`desktop-notifications = true` default) plus `osascript`. |
 | Shift+Enter = newline in Claude Code | "Works without setup" (Claude Code docs table). | "Works without setup" (kitty keyboard protocol). See `keybindings.md`. |
 | Option+Enter / Option+P | Needs "Use Option as Meta key": already ON in the "Clear Dark" profile. | `macos-option-as-alt`; default is `true` only for U.S. keyboard layouts. |
-| Splits | No independent split shells: View > Split Pane divides one session's view (*unverified* on Tahoe). `show-image --window` opens a new window. | Real splits (`new_split:right` on Cmd+D by default; scriptable via AppleScript `split`). `show-image --window` opens a split. |
+| Splits | No independent split shells: View > Split Pane divides one session's view (*unverified* on Tahoe). | Real splits (`new_split:right` on Cmd+D by default; scriptable via AppleScript `split`). |
 | OSC 8 hyperlinks | *unverified* (no documentation found; no evidence of support). | Yes (`link-previews = osc8` option, since 1.2.0). |
 | Nerd Font glyphs | Only if the profile font is a Nerd Font. "Clear Dark" currently uses JetBrainsMono Nerd Font Mono (`JetBrainsMonoNFM-Regular`), so `TC_NERDFONT=1`. | Only if `font-family` names a Nerd Font in the config; with no config `TC_NERDFONT=0` and mods use plain Unicode. Ghostty's bundled symbol fallback: *unverified*. |
 | `TERM` | `xterm-256color` | `xterm-ghostty` (terminfo ships inside Ghostty.app; see `ssh.md`) |
@@ -24,9 +23,6 @@ Terminal.app 2.15 (build 470.2) and Ghostty 1.3.1 unless marked *unverified*.
 
 - Colour: with `TC_TRUECOLOR=1` mods emit 24-bit colour, otherwise the 256-colour palette.
   Terminal.app before Tahoe gets 256 colours even if a parent process leaked `COLORTERM=truecolor`.
-- Images: `show-image` draws inline in Ghostty (kitty protocol), uses `chafa`/Quick Look in Terminal.app,
-  and when Claude runs it (stdout not a TTY) opens a Ghostty split or a Terminal.app window instead.
-  See `images.md`.
 - Notifications: `osascript` on macOS in both; Ghostty additionally gets OSC 777 so a remote session can notify.
 - Glyphs: `TC_NERDFONT=1` enables Nerd Font icons; otherwise mods stay with Unicode (✓ ✗ ● → …).
 
@@ -46,7 +42,7 @@ Current state read from the profile (not from a live window):
   does for Apple Terminal.
 - Text > ANSI colours: the 16 slots are set by the theme; mods on Tahoe use 24-bit colour anyway.
   Use `/theme` inside Claude Code to match light/dark.
-- Window: 120x30 cells. `termcheck` output is designed for >= 100 columns.
+- Window: 120x30 cells.
 
 ## Ghostty: `~/.config/ghostty/config.ghostty`
 

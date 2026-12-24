@@ -1,5 +1,7 @@
 # REPORT — Terminal support agent (lib/termcap, bin/show-image, bin/termcheck, docs/terminals)
 
+Build report from October 2026. `show-image` and `termcheck` were removed on 2026-12-24.
+
 ## Files created / finished
 
 | File | Purpose |

@@ -25,9 +25,8 @@ data, (2) the repo itself leaking private information, (3) the delivery path
   them into the script text.
 - **Notifications** carry project name and status only, never prompt text or
   file contents.
-- **Sensitive output files** (`~/claude-journal/`, `~/.claude/snapshots/`,
-  `~/.claude/agent-monitor/`) are created with mode `0700` dirs / `0600`
-  files. They contain prompts and transcripts.
+- **Sensitive output files** (`~/claude-journal/`, `~/.claude/agent-monitor/`)
+  are created with mode `0700` dirs / `0600` files. They contain prompts.
 - **Fail closed where it matters, fail quiet elsewhere.** The command guard
   blocks on parse failure. Everything else exits 0 on its own errors so a
   broken hook never bricks the session.
@@ -99,10 +98,6 @@ be secure at the moment of use.
 - **command-guard fails closed**: if the guard itself crashes, every Bash
   call is denied with a message naming `CLAUDE_MODS_DISABLE=command-guard`.
   Chosen over fail-open because the guard exists to protect secrets.
-- **session-context injects repo metadata** (branch, paths, commit
-  subjects) into Claude's context. It is control-character-stripped, length
-  capped and fenced as untrusted data; a hostile commit subject can still
-  try to look like an instruction. Same exposure as Claude's own `git log`.
 
 ## 5. If you find a violation
 
