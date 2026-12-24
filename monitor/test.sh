@@ -187,7 +187,7 @@ sys.exit(1 if slow else 0)
 EOF
 [ $? -eq 0 ] && pass=$((pass+1)) || fail=$((fail+1))
 
-echo "# log rotation: parallel writers rotate once and keep the rotated file"
+echo "# log rotation: parallel writers rotate once and lose no record"
 python3 - "$HERE/../lib" "$TMP/rot/events.jsonl" <<'EOF2' && pass=$((pass+1)) || fail=$((fail+1))
 import os, subprocess, sys
 lib, log = sys.argv[1], sys.argv[2]
@@ -200,9 +200,13 @@ code = "import sys; sys.path.insert(0, sys.argv[1]); import events; events.emit(
 env = {**os.environ, "CLAUDE_MODS_EVENT_LOG": log}
 for p in [subprocess.Popen([sys.executable, "-c", code, lib], env=env) for _ in range(8)]:
     p.wait()
-kept, lines = os.path.getsize(log + ".1"), open(log).read().count("\n")
-ok = kept == events.ROTATE_BYTES + 1 and lines == 8
-print(("ok   - " if ok else "FAIL - ") + f"8 parallel writers: rotated file kept whole ({kept} bytes), {lines} lines in the new log")
+# A writer refused the lock may append just before the rename, so its record lands in the rotated file.
+big = b"x" * (events.ROTATE_BYTES + 1)
+rotated = open(log + ".1", "rb").read()
+whole, late = rotated.startswith(big), rotated[len(big):].count(b"\n")
+lines = open(log).read().count("\n") if os.path.exists(log) else 0
+ok = whole and late + lines == 8
+print(("ok   - " if ok else "FAIL - ") + f"8 parallel writers: rotated file kept whole: {whole}, records: {late} in it + {lines} in the new log")
 sys.exit(0 if ok else 1)
 EOF2
 
